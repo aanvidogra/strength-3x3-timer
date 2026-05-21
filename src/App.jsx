@@ -255,6 +255,7 @@ export default function Strength3x3TimerApp() {
   const [soundOn, setSoundOn] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
   const audioContextRef = useRef(null);
+  const advancingRef = useRef(false);
 
   const steps = useMemo(() => buildWorkout(movements, settings), [movements, settings]);
   const current = steps[stepIndex] || steps[0];
@@ -331,6 +332,7 @@ export default function Strength3x3TimerApp() {
   }
 
   useEffect(() => {
+    advancingRef.current = false;
     setTimeLeft(steps[stepIndex]?.duration || 0);
   }, [stepIndex, steps]);
 
@@ -344,13 +346,18 @@ export default function Strength3x3TimerApp() {
         }
 
         if (prev <= 1) {
-          beep(0, 0, "bell");
+          if (!advancingRef.current) {
+            advancingRef.current = true;
+            beep(0, 0, "bell");
 
-          setStepIndex((index) => {
-            if (index < steps.length - 1) return index + 1;
-            setIsRunning(false);
-            return index;
-          });
+            window.setTimeout(() => {
+              setStepIndex((index) => {
+                if (index < steps.length - 1) return index + 1;
+                setIsRunning(false);
+                return index;
+              });
+            }, 150);
+          }
 
           return 0;
         }
